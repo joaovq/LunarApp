@@ -38,14 +38,14 @@ fun LunarNavHost(
         navController = navController,
         startDestination = ArticlesRoute,
     ) {
-        composable<ArticleRoute> {
+        slideInComposable<ArticleRoute> {
             ArticleRoot(onNavigateUp = navController::navigateUp)
         }
         composable<ArticlesRoute> {
             ArticlesRoot(
                 modifier,
                 mainState = mainState,
-                onNavigateToArticle = { navController.navigate(ArticleRoute(it)) },
+                onNavigateToArticle = { navController.navigate(route = ArticleRoute(it)) },
                 onSearchResults = onSearchResults,
                 getInfo = getInfo,
                 onReset = onReset

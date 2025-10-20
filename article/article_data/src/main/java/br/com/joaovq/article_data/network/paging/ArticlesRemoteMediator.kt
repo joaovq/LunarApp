@@ -13,6 +13,8 @@ import br.com.joaovq.article_data.local.view.ArticleWithBookmarkView
 import br.com.joaovq.article_data.mapper.toEntity
 import br.com.joaovq.article_data.network.datasource.ArticleRemoteDataSource
 import br.com.joaovq.article_data.network.dto.ArticleDto
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
 import okio.IOException
 import retrofit2.HttpException
 import timber.log.Timber
@@ -25,7 +27,8 @@ class ArticlesRemoteMediator(
     private val remoteKeyDao: RemoteKeyDao,
     private val remoteDataSource: ArticleRemoteDataSource,
     private val isFeatured: Boolean?,
-    private val transactionRunner: TransactionRunner
+    private val transactionRunner: TransactionRunner,
+    private val ioDispatcher: CoroutineDispatcher
 ) : RemoteMediator<Int, ArticleWithBookmarkView>() {
     private val log = Timber.tag(this::class.java.simpleName)
 
@@ -46,13 +49,15 @@ class ArticlesRemoteMediator(
             }
 
             val pageSize = state.config.pageSize
-            val response = remoteDataSource.getArticles(
-                query = query,
-                limit = pageSize,
-                offset = loadKey ?: 0,
-                newsSites = newsSites,
-                isFeatured = isFeatured
-            )
+            val response = withContext(ioDispatcher) {
+                remoteDataSource.getArticles(
+                    query = query,
+                    limit = pageSize,
+                    offset = loadKey ?: 0,
+                    newsSites = newsSites,
+                    isFeatured = isFeatured
+                )
+            }
 
             val prevKey = loadKey?.minus(pageSize)
             val nextKey = (response?.next ?: "").toUri().getQueryParameter("offset")?.toInt()

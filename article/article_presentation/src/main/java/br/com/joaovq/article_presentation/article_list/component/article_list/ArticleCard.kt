@@ -78,7 +78,7 @@ fun ArticleCard(
                     model = ImageRequest.Builder(LocalPlatformContext.current)
                         .data(article.imageUrl)
                         .build(),
-                    error = painterResource(R.drawable.ic_launcher_background),
+                    error = painterResource(br.com.joaovq.common.R.drawable.ic_no_photo_bg),
                 )
                 val imagePainterState by imagePainter.state.collectAsState()
                 when (imagePainterState) {

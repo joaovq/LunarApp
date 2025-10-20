@@ -56,7 +56,7 @@ class ArticleBookmarkSyncWork @AssistedInject constructor(
     }
 
     private fun createForegroundInfo(): ForegroundInfo {
-        val notificationId = 3874
+        val notificationId = 77787
         return ForegroundInfo(
             notificationId,
             getSyncNotification(appContext),

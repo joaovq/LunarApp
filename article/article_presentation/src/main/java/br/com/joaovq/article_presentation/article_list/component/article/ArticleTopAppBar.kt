@@ -65,7 +65,7 @@ fun ArticleTopAppBar(
             model = ImageRequest.Builder(context)
                 .data(article?.imageUrl)
                 .allowHardware(false).build(),
-            error = painterResource(R.drawable.ic_launcher_background),
+            error = painterResource(br.com.joaovq.common.R.drawable.ic_no_photo_bg),
             contentScale = ContentScale.Crop,
             onSuccess = { state ->
                 topBarContrastColor = getContrastColor(state = state)

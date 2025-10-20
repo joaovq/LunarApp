@@ -29,12 +29,15 @@ import br.com.joaovq.lunarappcompose.ui.nav.bottomScreens
 @Composable
 fun LunarAppBottomNavigation(
     modifier: Modifier = Modifier,
-    navController: NavHostController
+    navController: NavHostController,
+    shouldShowBottomBar: Boolean = true
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val shouldShowBottomBar = bottomScreens.any { route ->
         currentDestination?.hierarchy?.any { it.hasRoute(route.route::class) } == true
+    }.apply {
+        this && shouldShowBottomBar
     }
     AnimatedVisibility(
         visible = shouldShowBottomBar,

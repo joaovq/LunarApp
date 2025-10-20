@@ -27,6 +27,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -58,7 +59,8 @@ class ArticleRepositoryImpl @Inject constructor(
                 remoteDataSource = remoteDataSource,
                 newsSites = newsSites,
                 isFeatured = isFeatured,
-                transactionRunner = transactionRunner
+                transactionRunner = transactionRunner,
+                ioDispatcher = ioDispatcher
             )
         ) {
             articleDao.pagingSource(query = query.orEmpty(), isFeatured = isFeatured)
@@ -77,6 +79,7 @@ class ArticleRepositoryImpl @Inject constructor(
             ArticlesPagingSource(
                 query = query.orEmpty(),
                 remoteDataSource = remoteDataSource,
+                ioDispatcher = ioDispatcher
             )
         }.flow.map { data -> data.map(ArticleDto::toArticle) }
     }
@@ -91,6 +94,7 @@ class ArticleRepositoryImpl @Inject constructor(
             ArticlesPagingSource(
                 isFeatured = true,
                 remoteDataSource = remoteDataSource,
+                ioDispatcher = ioDispatcher
             )
         }.flow.map { data -> data.map(ArticleDto::toArticle) }
     }
@@ -99,27 +103,23 @@ class ArticleRepositoryImpl @Inject constructor(
         return@withContext remoteDataSource.getArticleById(id).map { it?.toArticle() }
     }
 
-    override suspend fun syncBookmarkArticles(): SyncResult = withContext(ioDispatcher) {
+    override suspend fun syncBookmarkArticles(): SyncResult = coroutineScope {
         try {
             val bookmarks = bookmarkDao.getBookmarks()
-            val bookmarkDeferreds = mutableListOf<Deferred<Result<ArticleDto?>>>()
-            bookmarks.forEach { bookmark ->
-                bookmarkDeferreds.add(
-                    async {
-                        val result = remoteDataSource.getArticleById(bookmark.articleId)
-                        result.onSuccess {
-                            it?.toEntity()?.let { safeArticle ->
-                                articleDao.insertAll(listOf(safeArticle))
-                            }
+            bookmarks.map { bookmark ->
+                async(ioDispatcher) {
+                    remoteDataSource.getArticleById(bookmark.articleId).onSuccess { articleDto ->
+                        articleDto?.toEntity()?.let { articleEntity ->
+                            articleDao.insertAll(listOf(articleEntity))
                         }
+
                     }
-                )
-            }
-            bookmarkDeferreds.awaitAll()
-            return@withContext SyncResult.Success
+                }
+            }.awaitAll()
+            return@coroutineScope SyncResult.Success
         } catch (e: Exception) {
             e.printStackTrace()
-            return@withContext SyncResult.Error(e, false)
+            return@coroutineScope SyncResult.Error(e, false)
         }
     }
 

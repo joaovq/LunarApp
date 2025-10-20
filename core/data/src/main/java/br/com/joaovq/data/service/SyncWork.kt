@@ -77,7 +77,6 @@ class SyncWork @AssistedInject constructor(
                     WorkRequest.MIN_BACKOFF_MILLIS,
                     TimeUnit.MILLISECONDS
                 )
-                //.setConstraints(constraints ?: SyncConstraints)
                 .addTag(ONE_TIME_REQUEST_TAG)
                 .setId(uuid)
                 .build()
