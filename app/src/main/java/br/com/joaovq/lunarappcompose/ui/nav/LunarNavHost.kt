@@ -3,11 +3,13 @@ package br.com.joaovq.lunarappcompose.ui.nav
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.core.app.TaskStackBuilder
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import androidx.paging.compose.collectAsLazyPagingItems
 import br.com.joaovq.article_presentation.article_list.component.article.ArticlesRoot
 import br.com.joaovq.article_presentation.article_list.nav.ArticleRoute
@@ -41,7 +43,7 @@ fun LunarNavHost(
         slideInComposable<ArticleRoute> {
             ArticleRoot(onNavigateUp = navController::navigateUp)
         }
-        composable<ArticlesRoute> {
+        composable<ArticlesRoute>(deepLinks = listOf()) {
             ArticlesRoot(
                 modifier,
                 mainState = mainState,
@@ -69,7 +71,8 @@ fun LunarNavHost(
                 query = query.orEmpty(),
                 articles = articles,
                 onQueryChanged = searchViewModel::onQueryChanged,
-                onClickArticleCard = { navController.navigate(ArticleRoute(it)) }
+                onClickArticleCard = { navController.navigate(ArticleRoute(it)) },
+                onBookmarkChanged = searchViewModel::onBookmarkChanged
             )
         }
         composable<ArticlesBookmarkRoute> {

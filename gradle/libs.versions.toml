@@ -28,12 +28,14 @@ roborazzi = "1.43.1"
 room = "2.7.1"
 timber = "5.0.1"
 turbine = "1.2.0"
+uiTextGoogleFonts = "1.9.4"
 workRuntimeKtx = "2.10.1"
 appcompat = "1.7.0"
 material = "1.12.0"
 uiTestJunit4Android = "1.8.2"
 
 [libraries]
+androidx-compose-ui-text-google-fonts = { module = "androidx.compose.ui:ui-text-google-fonts", version.ref = "uiTextGoogleFonts" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
 androidx-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "hiltNavigationCompose" }

@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import br.com.joaovq.article_domain.model.Article
 import br.com.joaovq.article_presentation.article_list.component.article.ArticleInfoBody
 import br.com.joaovq.article_presentation.article_list.component.article.ArticlePreviewParameterProvider
@@ -29,6 +31,11 @@ import br.com.joaovq.article_presentation.article_list.util.model.MenuItemData
 import br.com.joaovq.article_presentation.article_list.viewmodel.ArticleViewModel
 import br.com.joaovq.ui.theme.LocalDimen
 import br.com.joaovq.ui.theme.LunarTheme
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.selects.select
+import kotlin.coroutines.suspendCoroutine
 
 
 @Composable
@@ -63,7 +70,6 @@ private fun ArticleScreen(
         topBar = {
             ArticleTopAppBar(
                 onNavigateUp = onNavigateUp,
-                article = article,
                 actions = {
                     val uriHandler = LocalUriHandler.current
                     ArticleTopAppBarActions(
@@ -110,10 +116,7 @@ private fun ArticleScreen(
                 CircularProgressIndicator()
             }
         } else {
-            ArticleInfoBody(
-                modifier = Modifier.padding(innerPadding),
-                article = article
-            )
+            ArticleInfoBody(article = article)
         }
     }
 }

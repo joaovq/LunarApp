@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -79,6 +80,7 @@ fun ArticleCard(
                         .data(article.imageUrl)
                         .build(),
                     error = painterResource(br.com.joaovq.common.R.drawable.ic_no_photo_bg),
+                    filterQuality = FilterQuality.Low
                 )
                 val imagePainterState by imagePainter.state.collectAsState()
                 when (imagePainterState) {

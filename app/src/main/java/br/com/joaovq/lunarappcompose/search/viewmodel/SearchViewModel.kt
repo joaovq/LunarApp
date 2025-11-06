@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import br.com.joaovq.article_domain.repository.ArticleRepository
+import br.com.joaovq.article_domain.usecase.UpdateBookmarkArticleUseCase
 import br.com.joaovq.common.di.annotations.LunarDispatcher
 import br.com.joaovq.common.di.annotations.MyDispatchers
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,6 +30,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class SearchViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val articleRepository: ArticleRepository,
+    private val updateBookmarkArticleUseCase: UpdateBookmarkArticleUseCase,
     @LunarDispatcher(MyDispatchers.IO) private val dispatcher: CoroutineDispatcher
 ) : ViewModel() {
     private val log = Timber.tag(this::class.java.simpleName)
@@ -49,6 +51,19 @@ class SearchViewModel @Inject constructor(
         viewModelScope.launch {
             log.d("new query search: $query")
             _query.update { query }
+        }
+    }
+
+    fun onBookmarkChanged(isBookmark: Boolean, id: Int) {
+        viewModelScope.launch {
+            try {
+                updateBookmarkArticleUseCase(
+                    isBookmark = isBookmark,
+                    id = id
+                )
+            } catch (e: Exception) {
+                log.e(e)
+            }
         }
     }
 }

@@ -53,7 +53,6 @@ fun SearchScreen(
     val interactionSource by remember {
         mutableStateOf(MutableInteractionSource())
     }
-    val isFocused by interactionSource.collectIsFocusedAsState()
     val listState = rememberLazyListState()
     LaunchedEffect(listState) {
         snapshotFlow { listState.firstVisibleItemScrollOffset }
